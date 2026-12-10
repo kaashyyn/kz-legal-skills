@@ -10,6 +10,7 @@ Claude, Codex, ChatGPT и другие агенты отвечают по нас
 [![codes](https://img.shields.io/badge/кодексов-23-00afca?style=for-the-badge)](#-что-внутри)
 [![laws](https://img.shields.io/badge/законов-15-00afca?style=for-the-badge)](#-что-внутри)
 [![source](https://img.shields.io/badge/источник-adilet.zan.kz-fec50c?style=for-the-badge)](https://adilet.zan.kz)
+[![license](https://img.shields.io/badge/license-MIT-2ea043?style=for-the-badge)](LICENSE)
 
 [![Claude Code](https://img.shields.io/badge/Claude_Code-плагин-d97757?style=flat-square&logo=anthropic&logoColor=white)](#claude-code)
 [![Codex](https://img.shields.io/badge/Codex-скиллы-412991?style=flat-square&logo=openai&logoColor=white)](#codex-cursor-gemini-cli-и-другие-агенты)
@@ -168,6 +169,8 @@ python3 plugins/kz-legal/scripts/article.py koap --find "кассов"  # най
 
 > [!IMPORTANT]
 > kz-legal — помощник для предварительной проверки, а не юридическое заключение. Важные решения согласуйте с юристом, практикующим в РК.
+
+**Лицензия:** код и скиллы — [MIT](LICENSE). Тексты законов — официальные документы РК, они не являются объектами авторского права (ст. 8 Закона «Об авторском праве и смежных правах»).
 
 ---
 
