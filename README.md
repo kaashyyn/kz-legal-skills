@@ -18,6 +18,7 @@
 | `kz-personal-data` | Персональные данные: согласие, где хранятся серверы, передача за границу, удаление | «Можно ли хранить данные клиентов на серверах в Германии?» |
 | `kz-ads-influencers` | Реклама и блогеры: маркировка, запрещённые товары, договор с блогером | «Правильно ли блогер отметил рекламу в этом посте?» |
 | `kz-consumer-offer` | Оферта, тарифы, возвраты, права покупателя | «Что в нашей оферте нарушает права потребителей?» |
+| `kz-startup` | Стартап: ТОО и доли кофаундеров, инвестиции, команда (трудовой договор или ГПХ), права на код, налоги и Astana Hub, продукт с ИИ | «Кому принадлежит код, если его писали фрилансеры до регистрации ТОО?» |
 
 В ответ вы получите отчёт: что не так, какая статья нарушена (с цитатой), насколько это серьёзно и как исправить.
 
@@ -28,7 +29,7 @@
 ### Claude Code
 
 ```
-/plugin marketplace add triixoo/kz-legal-skills
+/plugin marketplace add kaashyyn/kz-legal-skills
 /plugin install kz-legal@kz-legal
 ```
 
@@ -37,7 +38,7 @@
 ### Codex
 
 ```
-git clone https://github.com/triixoo/kz-legal-skills
+git clone https://github.com/kaashyyn/kz-legal-skills
 cd kz-legal-skills
 bash install.sh codex
 ```
@@ -62,19 +63,17 @@ bash install.sh /путь/к/папке/скиллов/вашего/агента
 
 ## Какие законы внутри
 
-| Файл | Закон | Редакция |
-| --- | --- | --- |
-| `pd.md` | О персональных данных и их защите, № 94-V | 14.09.2026 |
-| `digital.md` | Цифровой кодекс, № 255-VIII | 23.07.2026 |
-| `platforms.md` | Об онлайн-платформах и онлайн-рекламе, № 18-VIII | 02.03.2026 |
-| `ads.md` | О рекламе, № 508-II | 17.05.2026 |
-| `ad-marking-rules.md` | Правила маркировки онлайн-рекламы, приказ № 59-НҚ от 16.02.2024 | текст приказа |
-| `consumer.md` | О защите прав потребителей, № 274-IV | 20.08.2026 |
-| `koap.md` | КоАП (штрафы), только ст. 75, 79, 157, 190, 455, 456-2 | 20.08.2026 |
+**Все действующие кодексы Республики Казахстан** и ключевые законы для бизнеса — полные тексты, снятые с официального сайта adilet.zan.kz 11.12.2026. В шапке каждого файла — дата последнего изменения по карточке акта на adilet.
 
-Тексты взяты 11.12.2026 с zakon.uchet.kz и prg.kz: официальный сайт adilet.zan.kz не открывается автоматически из-за ошибки сертификата. Перед тем как ссылаться на статью в официальном документе, сверьте её на adilet.zan.kz.
+**Кодексы (23):** Гражданский (Общая и Особенная части), Предпринимательский, Налоговый (2025 г., в силе с 01.01.2026), Трудовой, КоАП (полный), Цифровой, Гражданский процессуальный, Административный процедурно-процессуальный, Уголовный, Уголовно-процессуальный, Уголовно-исполнительный, О браке и семье, Социальный, О здоровье народа, Бюджетный, О таможенном регулировании, Строительный, Земельный, Водный, Лесной, Экологический, О недрах и недропользовании.
 
-**Чего внутри нет:** Гражданского, Предпринимательского и Налогового кодексов, закона о языках, закона об ИИ и остальных статей КоАП. На такие нормы ассистент ответит «не проверено по тексту» и подскажет, что сверить.
+**Законы (15):** о персональных данных, о рекламе, об онлайн-платформах и онлайн-рекламе, о защите прав потребителей, об искусственном интеллекте, о ТОО, об АО, о госрегистрации юрлиц, об авторском праве, Патентный, о товарных знаках, о платежах, о валютном регулировании, об инвестиционных и венчурных фондах, о языках. Плюс Правила маркировки онлайн-рекламы (приказ № 59-НҚ, с зеркала prg.kz).
+
+Полный список с кодами и редакциями: `python3 plugins/kz-legal/scripts/article.py --list`.
+
+**Чего внутри нет:** остальных законов (о связи, о бухучёте, о миграции и др.), подзаконных актов (кроме правил маркировки) и актов МФЦА. На такие нормы ассистент ответит «не проверено по тексту» и подскажет, что сверить.
+
+> Тексты весят около 37 МБ: так ассистент может открыть любую статью без интернета.
 
 ---
 
@@ -85,6 +84,8 @@ bash install.sh /путь/к/папке/скиллов/вашего/агента
 ```
 python3 plugins/kz-legal/scripts/article.py --list                # какие законы есть
 python3 plugins/kz-legal/scripts/article.py pd 8                  # статья 8 закона о персональных данных
+python3 plugins/kz-legal/scripts/article.py gk-special 683        # ГК: договор возмездного оказания услуг
+python3 plugins/kz-legal/scripts/article.py tax 738               # налоговые льготы участников Astana Hub
 python3 plugins/kz-legal/scripts/article.py ads --find "скрытая"  # найти слово в законе о рекламе
 bash plugins/kz-legal/scripts/update_laws.sh                      # не вышли ли новые редакции
 ```
@@ -93,10 +94,10 @@ bash plugins/kz-legal/scripts/update_laws.sh                      # не выш�
 
 ## Как обновлять
 
-Законы меняются. `update_laws.sh` показывает, какие из них изменились. Новую редакцию нужно скачать, обновить в шапке файла дату `redaction` и перечитать пункты скиллов, которые ссылаются на изменённые статьи. Pull request'ы с обновлениями приветствуются.
+Законы меняются. `update_laws.sh` сравнивает даты редакций с зеркалом zakon.uchet.kz (у adilet нет простой HTML-версии); дату также можно сверить вручную в карточке акта на adilet («Дата последнего изменения»). Новую редакцию нужно скачать, обновить в шапке файла дату `redaction` и перечитать пункты скиллов, которые ссылаются на изменённые статьи. Pull request'ы с обновлениями приветствуются.
 
 ---
 
 ## In English (short)
 
-**kz-legal** is a set of AI agent skills for legal review under the law of the Republic of Kazakhstan: personal data, advertising and influencer marketing, and consumer protection. Full texts of the relevant Kazakh laws (in Russian) are bundled, and the agent must quote the actual article before citing it. Install for Claude Code with `/plugin marketplace add triixoo/kz-legal-skills`, or for Codex and other agents with `bash install.sh codex` or `bash install.sh <skills-folder>`. This is not legal advice.
+**kz-legal** is a set of AI agent skills for legal review under the law of the Republic of Kazakhstan: personal data, advertising and influencer marketing, consumer protection, and startups (company setup, founder equity, hiring, IP, taxes, Astana Hub, AI). Full texts of all Kazakh codes in force and key laws (in Russian, from adilet.zan.kz) are bundled, and the agent must quote the actual article before citing it. Install for Claude Code with `/plugin marketplace add kaashyyn/kz-legal-skills`, or for Codex and other agents with `bash install.sh codex` or `bash install.sh <skills-folder>`. This is not legal advice.
