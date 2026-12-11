@@ -5,6 +5,8 @@
   python3 article.py pd 8          — статья 8 закона о персональных данных
   python3 article.py pd 10-1       — статья 10-1
   python3 article.py ads --find "скрытая"   — все абзацы со словом
+  python3 article.py ad-marking-rules       — акт целиком (для коротких актов без статей)
+  python3 article.py ad-marking-rules 3     — пункт 3 акта, разбитого на пункты
   python3 article.py --list        — какие законы есть и их редакции
 """
 import pathlib
@@ -14,6 +16,7 @@ import sys
 LAWS_DIRECTORY = pathlib.Path(__file__).resolve().parent.parent / "laws"
 FOOTNOTE_PREFIX = "Сноска"
 MAXIMUM_FIND_RESULTS = 40
+MAXIMUM_WHOLE_ACT_CHARACTERS = 50_000
 
 
 def read_law(law_id: str) -> str:
@@ -46,6 +49,21 @@ def article_text(law_text: str, number: str) -> str:
     return law_text[headers[index].start():end].strip()
 
 
+def point_text(law_text: str, number: str) -> str:
+    # Подзаконные акты (правила, приказы) делятся на пункты «1.», «2.», а не на статьи.
+    body = law_text.split("---", 2)[2]
+    headers = list(re.finditer(r"(?m)^ *(\d+(?:-\d+)?)\. ", body))
+    for index, header in enumerate(headers):
+        if header.group(1) == number:
+            end = headers[index + 1].start() if index + 1 < len(headers) else len(body)
+            return body[header.start():end].strip()
+    return ""
+
+
+def has_articles(law_text: str) -> bool:
+    return re.search(r"(?m)^ *Статья \d", law_text) is not None
+
+
 def print_matches(law_text: str, phrase: str) -> None:
     current_article = "преамбула"
     found = 0
@@ -71,9 +89,18 @@ def main(arguments: list[str]) -> None:
     if len(arguments) >= 3 and arguments[1] == "--find":
         print_matches(law_text, " ".join(arguments[2:]))
         return
+    if len(arguments) == 1:
+        if len(law_text) > MAXIMUM_WHOLE_ACT_CHARACTERS:
+            sys.exit(f"«{arguments[0]}» слишком большой, чтобы печатать целиком: укажите статью или --find.")
+        print(law_text.split("---", 2)[2].strip())
+        return
     if len(arguments) == 2:
-        text = article_text(law_text, arguments[1])
-        print(text or f"Статья {arguments[1]} не найдена в «{arguments[0]}».")
+        if has_articles(law_text):
+            text = article_text(law_text, arguments[1])
+            print(text or f"Статья {arguments[1]} не найдена в «{arguments[0]}».")
+        else:
+            text = point_text(law_text, arguments[1])
+            print(text or f"Пункт {arguments[1]} не найден в «{arguments[0]}».")
         return
     sys.exit(__doc__)
 
